@@ -16,7 +16,7 @@ def create_app():
     """
     app = Flask(__name__)
     app.config['SQLALCHEMY_DATABASE_URI'] = config('DATABASE_URL')
-    app.config['SQLALCHEMY_TRACK_MODIFICATION'] = False
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['ENV'] = 'debug' # to do, change before deploy
 
     DB.init_app(app)
@@ -31,8 +31,9 @@ def create_app():
     def company(name=None, select=None):
         if request.method == 'GET':
             if select is not None:
-                company_id = Company.query.filter_by(name=name).first().id
-                if company_id:
+                company_row = Company.query.filter_by(name=name).first()
+                if company_row:
+                    company_id = company_row.id
                     tweets = DB.session.query(Tweet).filter(
                         (
                                 Tweet.company_id == company_id
@@ -43,8 +44,9 @@ def create_app():
                 return render_template('company_all.html', name=name, tweets=tweets)
 
             else:
-                company_id = Company.query.filter_by(name=name).first().id
-                if company_id:
+                company_row = Company.query.filter_by(name=name).first()
+                if company_row:
+                    company_id = company_row.id
                     tweets = DB.session.query(Tweet).filter(
                         and_(
                             Tweet.company_id == company_id,

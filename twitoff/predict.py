@@ -48,12 +48,13 @@ def fit(company_id):
         .filter(Tweet.company_id == company_id,
                 Tweet.converted != None).all()
 
-    data = np.array(tweets)
-    X = np.stack(data[:, 0], axis=0)
-    y = data[:, 1].astype(np.int)
+    if not tweets:
+        return
+    X = np.stack([t[0] for t in tweets], axis=0)
+    y = np.array([t[1] for t in tweets], dtype=int)
 
     # fit model and update in db if we have enough
-    if X.shape[0] > 10:
+    if X.shape[0] > 10 and len(np.unique(y)) > 1:
         company_model.fit(X, y)
 
     DB.session.query(Company). \
